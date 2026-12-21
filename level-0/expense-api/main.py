@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import FastAPI, HTTPException, Query, Response, status
 
 from models import ExpenseCreate, ExpenseOut, ExpenseUpdate
 
@@ -25,19 +25,20 @@ def create_expense(payload: ExpenseCreate, response: Response) -> ExpenseOut:
     return expense
 
 
+
 @app.get("/expenses", response_model=list[ExpenseOut])
 def list_expenses(
     category: str | None = None,
-    limit: int = 20,
-    offset: int = 0,
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
 ) -> list[ExpenseOut]:
-    if limit < 1 or offset < 0:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid pagination params")
-
     items = list(expenses_db.values())
+
     if category is not None:
         items = [item for item in items if item.category == category]
+
     return items[offset : offset + limit]
+
 
 
 @app.get("/expenses/{expense_id}", response_model=ExpenseOut)
