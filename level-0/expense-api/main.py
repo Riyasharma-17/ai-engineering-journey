@@ -25,7 +25,6 @@ def create_expense(payload: ExpenseCreate, response: Response) -> ExpenseOut:
     return expense
 
 
-
 @app.get("/expenses", response_model=list[ExpenseOut])
 def list_expenses(
     category: str | None = None,
@@ -40,7 +39,6 @@ def list_expenses(
     return items[offset : offset + limit]
 
 
-
 @app.get("/expenses/{expense_id}", response_model=ExpenseOut)
 def get_expense(expense_id: int) -> ExpenseOut:
     expense = expenses_db.get(expense_id)
@@ -49,11 +47,7 @@ def get_expense(expense_id: int) -> ExpenseOut:
     return expense
 
 
-@app.api_route(
-    "/expenses/{expense_id}",
-    methods=["PUT", "PATCH"],
-    response_model=ExpenseOut,
-)
+@app.patch("/expenses/{expense_id}", response_model=ExpenseOut)
 def update_expense(expense_id: int, payload: ExpenseUpdate) -> ExpenseOut:
     existing = expenses_db.get(expense_id)
     if existing is None:
@@ -63,6 +57,15 @@ def update_expense(expense_id: int, payload: ExpenseUpdate) -> ExpenseOut:
     updated = existing.model_copy(update=updates)
     expenses_db[expense_id] = updated
     return updated
+
+
+@app.put("/expenses/{expense_id}", response_model=ExpenseOut)
+def replace_expense(expense_id: int, payload: ExpenseCreate) -> ExpenseOut:
+    if expense_id not in expenses_db:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Expense not found")
+    expense = ExpenseOut(id=expense_id, **payload.model_dump())
+    expenses_db[expense_id] = expense
+    return expense
 
 
 @app.delete("/expenses/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
