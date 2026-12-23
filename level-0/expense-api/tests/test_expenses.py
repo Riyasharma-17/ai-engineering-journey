@@ -72,3 +72,33 @@ def test_delete_expense_returns_204_and_then_404() -> None:
 
     followup_response = client.get(f"/expenses/{expense_id}")
     assert followup_response.status_code == 404
+
+
+def test_patch_explicit_null_returns_422() -> None:
+    created = client.post(
+        "/expenses",
+        json={"amount": 15.0, "currency": "USD", "category": "books"},
+    ).json()
+    expense_id = created["id"]
+
+    for field in ("amount", "currency", "category"):
+        response = client.patch(f"/expenses/{expense_id}", json={field: None})
+        assert response.status_code == 422
+
+
+def test_create_expense_infinity_returns_422() -> None:
+    response = client.post(
+        "/expenses",
+        json={"amount": "Infinity", "currency": "USD", "category": "food"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_create_expense_invalid_currency_returns_422() -> None:
+    response = client.post(
+        "/expenses",
+        json={"amount": 10.0, "currency": "123", "category": "food"},
+    )
+
+    assert response.status_code == 422
