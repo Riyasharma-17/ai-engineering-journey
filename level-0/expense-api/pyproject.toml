@@ -2,7 +2,6 @@
 name = "expense-api"
 version = "0.1.0"
 description = "Add your description here"
-readme = "README.md"
 authors = [
     { name = "Riya Sharma", email = "riyasharmaptn1717@gmail.com" }
 ]
@@ -10,13 +9,6 @@ requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.168.0",
 ]
-
-[project.scripts]
-expense-api = "expense_api:main"
-
-[build-system]
-requires = ["uv_build>=0.13.8,<0.14.0"]
-build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
